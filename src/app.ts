@@ -3,10 +3,21 @@ import cors from "cors";
 import router from "./routes";
 import notFound from "./middlewares/notFound";
 import globalErrorHandler from "./middlewares/globalErrorHandler";
+import { stripeWebhook } from "./modules/order/order.controller";
 
 const app = express();
 
 app.use(cors());
+
+// Stripe webhook needs the raw request body for signature verification
+app.post(
+  "/api/v1/orders/webhook/stripe",
+  express.raw({ type: "*/*" }),
+  (req, res, next) => {
+    Promise.resolve(stripeWebhook(req, res)).catch(next);
+  }
+);
+
 app.use(express.json());
 
 app.get("/", (_req, res) => {
