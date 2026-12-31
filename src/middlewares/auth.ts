@@ -103,3 +103,4 @@ const verifyRole = (...allowedRoles: UserRole[]) => {
 export const verifyAdmin = verifyRole("admin");
 export const verifySeller = verifyRole("seller");
 export const verifyBuyer = verifyRole("buyer");
+export const verifySellerOrAdmin = verifyRole("seller", "admin");
