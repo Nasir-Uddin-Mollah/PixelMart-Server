@@ -1,6 +1,7 @@
 import { Router } from "express";
 import { sendResponse } from "../utils/sendResponse";
 import categoryRoutes from "../modules/category/category.route";
+import authRoutes from "../modules/auth/auth.route";
 
 const router = Router();
 
@@ -20,6 +21,7 @@ router.get("/health", (_req, res) => {
   });
 });
 
+router.use("/auth", authRoutes);
 router.use("/categories", categoryRoutes);
 
 export default router;
