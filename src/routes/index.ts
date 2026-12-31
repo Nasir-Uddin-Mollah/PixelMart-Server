@@ -2,6 +2,7 @@ import { Router } from "express";
 import { sendResponse } from "../utils/sendResponse";
 import categoryRoutes from "../modules/category/category.route";
 import authRoutes from "../modules/auth/auth.route";
+import sellerRoutes from "../modules/seller/seller.route";
 
 const router = Router();
 
@@ -23,5 +24,6 @@ router.get("/health", (_req, res) => {
 
 router.use("/auth", authRoutes);
 router.use("/categories", categoryRoutes);
+router.use("/sellers", sellerRoutes);
 
 export default router;
