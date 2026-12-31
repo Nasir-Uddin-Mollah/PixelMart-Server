@@ -6,7 +6,7 @@ dotenv.config();
 
 const PORT = process.env.PORT || 5000;
 
-const startServer = async () => {
+export const startServer = async () => {
   try {
     await connectDB();
 
@@ -19,4 +19,9 @@ const startServer = async () => {
   }
 };
 
-startServer();
+// On Vercel (or other serverless hosts), src/app.ts is imported directly as the handler
+if (!process.env.VERCEL) {
+  startServer();
+}
+
+export default app;

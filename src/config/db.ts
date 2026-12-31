@@ -2,28 +2,41 @@ import { MongoClient, Db } from "mongodb";
 
 let client: MongoClient | null = null;
 let database: Db | null = null;
+let connectPromise: Promise<Db> | null = null;
 
 export const connectDB = async (): Promise<Db> => {
   if (database) {
     return database;
   }
 
-  const uri = process.env.MONGODB_URI;
-  const dbName = process.env.DB_NAME || "pixelmart";
-
-  if (!uri) {
-    throw new Error("MONGODB_URI is missing in .env! Check your .env file.");
+  // Share a single in-flight connection on cold starts / concurrent requests
+  if (connectPromise) {
+    return connectPromise;
   }
 
-  client = new MongoClient(uri);
-  await client.connect();
+  connectPromise = (async () => {
+    const uri = process.env.MONGODB_URI;
+    const dbName = process.env.DB_NAME || "pixelmart";
 
-  database = client.db(dbName);
-  await database.command({ ping: 1 });
+    if (!uri) {
+      throw new Error("MONGODB_URI is missing in .env! Check your .env file.");
+    }
 
-  console.log(`MongoDB connected successfully! Database: ${dbName}`);
+    const nextClient = new MongoClient(uri);
+    await nextClient.connect();
+    const nextDb = nextClient.db(dbName);
+    await nextDb.command({ ping: 1 });
 
-  return database;
+    client = nextClient;
+    database = nextDb;
+    console.log(`MongoDB connected successfully! Database: ${dbName}`);
+    return nextDb;
+  })().catch((err) => {
+    connectPromise = null;
+    throw err;
+  });
+
+  return connectPromise;
 };
 
 export const getDB = (): Db => {

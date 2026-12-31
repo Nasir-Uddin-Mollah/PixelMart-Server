@@ -4,10 +4,21 @@ import router from "./routes";
 import notFound from "./middlewares/notFound";
 import globalErrorHandler from "./middlewares/globalErrorHandler";
 import { stripeWebhook } from "./modules/order/order.controller";
+import { connectDB } from "./config/db";
 
 const app = express();
 
 app.use(cors());
+
+// Ensure MongoDB is connected for both traditional server and Vercel serverless
+app.use(async (_req, _res, next) => {
+  try {
+    await connectDB();
+    next();
+  } catch (error) {
+    next(error);
+  }
+});
 
 // Stripe webhook needs the raw request body for signature verification
 app.post(
