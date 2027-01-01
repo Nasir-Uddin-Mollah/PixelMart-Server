@@ -153,6 +153,3 @@ npm run start       # Run compiled server
 - Role/account status checks are enforced server-side using fresh DB user data.
 - Protected resources (admin/seller/buyer actions, downloads) require valid auth and authorization.
 
-## License
-
-This project was created for educational/assignment purposes.
