@@ -15,6 +15,8 @@ export interface IProduct {
   fileUrl: string;
   status: ProductStatus;
   salesCount: number;
+  ratingAvg?: number;
+  ratingCount?: number;
   createdAt: Date;
   updatedAt: Date;
 }
