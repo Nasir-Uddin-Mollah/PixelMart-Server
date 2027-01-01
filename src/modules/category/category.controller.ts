@@ -27,3 +27,29 @@ export const getAllCategories = async (_req: Request, res: Response) => {
     data: categories,
   });
 };
+
+export const getAllCategoriesAdmin = async (_req: Request, res: Response) => {
+  const categories = await categoryService.getAllCategoriesAdmin();
+
+  sendResponse(res, {
+    message: "Categories retrieved successfully",
+    data: categories,
+  });
+};
+
+export const updateCategoryStatus = async (req: Request, res: Response) => {
+  const idParam = req.params.id;
+  const id = Array.isArray(idParam) ? idParam[0] : idParam;
+  const { isActive } = req.body as { isActive?: unknown };
+
+  if (typeof isActive !== "boolean") {
+    throw new AppError(400, "isActive must be a boolean");
+  }
+
+  const category = await categoryService.updateCategoryStatus(id || "", isActive);
+
+  sendResponse(res, {
+    message: "Category updated successfully",
+    data: category,
+  });
+};
